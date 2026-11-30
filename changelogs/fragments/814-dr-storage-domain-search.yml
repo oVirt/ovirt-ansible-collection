@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - disaster_recovery - Fix the search for the storage domains to remove on clean up, which used parentheses that the engine search does not support, so it matched nothing and ``clean_engine`` and fail back removed no storage domain (https://github.com/oVirt/ovirt-ansible-collection/issues/814).
