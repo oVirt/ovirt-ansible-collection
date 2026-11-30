@@ -3,6 +3,7 @@
   ignore_errors: "{{ dr_ignore_error_clean }}"
   tags:
     - fail_back
+    - planned_fail_over
     - clean_engine
   block:
     # If we get the exception "Cannot deactivate Master Data Domain while there are running tasks on its Data Center."

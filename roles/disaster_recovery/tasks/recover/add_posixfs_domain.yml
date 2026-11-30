@@ -4,6 +4,7 @@
   tags:
     - fail_over
     - fail_back
+    - planned_fail_over
   block:
     - name: Add POSIX storage domain
       ovirt.ovirt.ovirt_storage_domain:

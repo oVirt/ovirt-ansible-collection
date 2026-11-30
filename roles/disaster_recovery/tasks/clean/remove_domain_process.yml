@@ -3,6 +3,7 @@
   ignore_errors: "{{ dr_ignore_error_clean }}"
   tags:
     - fail_back
+    - planned_fail_over
     - clean_engine
   block:
     # TODO: Check what happens when we force remove unattached storage domain (probably should add a default empty GUID as a data center

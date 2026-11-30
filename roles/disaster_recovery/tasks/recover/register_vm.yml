@@ -4,6 +4,7 @@
   tags:
     - fail_over
     - fail_back
+    - planned_fail_over
   block:
     - name: Register VM
       ovirt.ovirt.ovirt_vm:

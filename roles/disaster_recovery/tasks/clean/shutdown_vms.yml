@@ -3,6 +3,7 @@
   ignore_errors: "{{ dr_ignore_error_clean }}"
   tags:
     - fail_back
+    - planned_fail_over
     - clean_engine
   block:
     # Get all the running VMs related to a storage domain and shut them down
