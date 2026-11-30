@@ -62,20 +62,31 @@
           changed_when: true
           register: local_vm_dir_space_out
 
-        - name: Check appliance size
+        - name: Check appliance size (OVA)
           ansible.builtin.shell: zcat "{{ he_appliance_path }}" | wc --bytes
           environment: "{{ he_cmd_lang }}"
           changed_when: true
-          register: appliance_size
+          register: appliance_size_ova
+          when: he_appliance_type == 'ova'
+
+        - name: Check appliance size (qcow2)
+          ansible.builtin.stat:
+            path: "{{ he_appliance_path }}"
+          register: appliance_size_qcow2
+          when: he_appliance_type != 'ova'
+
+        - name: Set appliance size in bytes
+          ansible.builtin.set_fact:
+            he_appliance_size: "{{ appliance_size_ova.stdout_lines[0] | int if he_appliance_type == 'ova' else appliance_size_qcow2.stat.size | int }}"
 
         - name: Ensure we have enough space to extract/copy the appliance
           ansible.builtin.assert:
             that:
-              - "local_vm_dir_space_out.stdout_lines[0]|int * 1024 > appliance_size.stdout_lines[0]|int * 1.1"
+              - "local_vm_dir_space_out.stdout_lines[0]|int * 1024 > he_appliance_size * 1.1"
             msg: >
               {{ he_local_vm_dir_path }} doesn't provide enough free space to extract the
               engine appliance: {{ local_vm_dir_space_out.stdout_lines[0]|int / 1024 | int }} Mb
-              are available while {{ appliance_size.stdout_lines[0]|int / 1024 / 1024 * 1.1 | int }} Mb
+              are available while {{ he_appliance_size / 1024 / 1024 * 1.1 | int }} Mb
               are required.
 
         - name: Extract appliance to local VM directory

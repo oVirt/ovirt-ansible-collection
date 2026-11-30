@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - hosted_engine_setup - the appliance size check in 02_create_local_vm.yml ran zcat unconditionally and was silently a no-op for qcow2 appliances; it now checks the on-disk size for qcow2 and keeps the uncompressed size check for OVA (https://github.com/oVirt/ovirt-ansible-collection/pull/818)
