@@ -13,8 +13,8 @@
 
     - name: Read file that contains running VMs from the previous setup
       ansible.builtin.set_fact:
+        running_vms_fail_back: "{{ (lookup('file', dr_running_vms) | from_json).vms }}"
 
-        running_vms_fail_back: "{{ lookup('file', dr_running_vms) }}"
     - name: Remove dr_running_vms file after being used
       ansible.builtin.file:
         path: "{{ dr_running_vms }}"

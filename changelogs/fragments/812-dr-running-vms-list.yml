@@ -1,0 +1,4 @@
+---
+bugfixes:
+  - disaster_recovery - Fix the list of running VMs which is saved before a fail back always being empty, so the VMs which were running on the source setup are started again on the target setup (https://github.com/oVirt/ovirt-ansible-collection/issues/812).
+  - disaster_recovery - Do not reuse a list of running VMs which was left in ``dr_running_vms`` by a run with a different source setup.
