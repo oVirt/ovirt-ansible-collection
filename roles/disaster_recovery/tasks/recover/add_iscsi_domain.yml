@@ -4,6 +4,7 @@
   tags:
     - fail_over
     - fail_back
+    - planned_fail_over
   block:
     # TODO: Add support for connect to multiple targets with the same LUN.
     # Every connect should be done using a different IP.

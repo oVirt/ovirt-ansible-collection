@@ -3,6 +3,7 @@
   ignore_errors: "{{ dr_ignore_error_clean }}"
   tags:
     - fail_back
+    - planned_fail_over
   block:
     - name: Obtain SSO token
       ovirt.ovirt.ovirt_auth:

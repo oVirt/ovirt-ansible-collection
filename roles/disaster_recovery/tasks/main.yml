@@ -5,11 +5,13 @@
       ansible.builtin.include_tasks: unregister_entities.yml
       tags:
         - fail_back
+        - planned_fail_over
 
     - name: Clean engine setup
       ansible.builtin.include_tasks: clean_engine.yml
       tags:
         - fail_back
+        - planned_fail_over
         - clean_engine
 
     - name: Failback Replication Sync pause
@@ -18,16 +20,28 @@
       tags:
         - fail_back
 
+    # On a planned failover the source setup is still healthy, so the storage
+    # replication has to be switched over by the storage administrator after the
+    # source setup was cleaned and before the storage domains are imported.
+    - name: Planned Failover Replication Switch pause
+      ansible.builtin.pause:
+        prompt: "[Planned Failover Replication Switch] The '{{ dr_source_map }}' setup was cleaned. Please switch the storage replication to the
+          '{{ dr_target_host }}' setup and press ENTER once its storage domains are ready to be used"
+      tags:
+        - planned_fail_over
+
     - name: Recover target engine
       ansible.builtin.include_tasks: recover_engine.yml
       tags:
         - fail_over
         - fail_back
+        - planned_fail_over
 
     - name: Run the appropriate unregistered entities
       ansible.builtin.include_tasks: run_unregistered_entities.yml
       tags:
         - fail_back
+        - planned_fail_over
 
     - name: Generate mapping var file
       ansible.builtin.include_tasks: generate_mapping.yml

@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - disaster_recovery - Add ``planned_fail_over`` tag, which cleans the source setup and waits for the storage replication to be switched before it recovers on the target setup (https://github.com/oVirt/ovirt-ansible-collection/issues/774).

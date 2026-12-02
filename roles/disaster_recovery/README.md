@@ -41,6 +41,29 @@ Generate var file mapping [demo](https://youtu.be/s1-Hq_Mk1w8)
 <br/>
 Fail over scenario [demo](https://youtu.be/mEOgH-Tk09c)
 
+Planned failover
+----------------
+The `fail_over` tag assumes that the source setup is lost, so it only recovers the storage domains, templates and VMs on the target setup.<br/>
+For a planned failover, where the source setup is still healthy (site maintenance, a DR drill, or a storage array
+which makes the source LUNs read-only once the replication is switched), use the `planned_fail_over` tag instead.
+It runs the following steps:
+
+1. Save the list of VMs which are running on the source setup (`dr_source_map`) in the `dr_running_vms` file.
+2. Shut down the VMs, update the OVF_STORE disks and remove the mapped storage domains from the source setup. The data on the storage is kept.
+3. Pause, so that the storage replication can be switched to the target setup. Press ENTER once the target storage domains are ready to be used.
+4. Import the storage domains and register the templates and VMs on the target setup (`dr_target_host`).
+5. Start the VMs which were running on the source setup.
+
+```console
+$ ansible-playbook dr_play.yml --tags planned_fail_over
+```
+
+With the default values of `dr_source_map` and `dr_target_host` this fails over from the primary setup to the secondary setup.
+If the target setup still has the mapped storage domains from an earlier run, clean it first, as the fail-back operation does:
+`ansible-playbook dr_play.yml --tags clean_engine -e dr_source_map=secondary`.
+To return to the primary setup, use the fail-back operation.<br/>
+The playbook has to be run from an interactive terminal because of the pause, and the `ovirt-dr` script has no action for a planned failover.
+
 Scripts
 -------
 The ovirt-dr script should provide the user a more convenient way to run
