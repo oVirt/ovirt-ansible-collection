@@ -7,13 +7,14 @@
   block:
     - name: Fetch active/maintenance/detached storage domain for remove
       ovirt.ovirt.ovirt_storage_domain_info:
+        # The engine search does not support parentheses (a query with them matches nothing),
+        # and "and" binds tighter than "or", so every alternative repeats the name.
         pattern: >
           name={{ storage['dr_' + dr_source_map + '_name'] }} and
-          (
-            datacenter={{ storage['dr_' + dr_source_map + '_dc_name'] }} and {{ dr_active_domain_search }} or
-            datacenter={{ storage['dr_' + dr_source_map + '_dc_name'] }} and {{ dr_maintenance_domain_search }} or
-            {{ dr_unattached_domain_search }}
-          )
+          datacenter={{ storage['dr_' + dr_source_map + '_dc_name'] }} and {{ dr_active_domain_search }} or
+          name={{ storage['dr_' + dr_source_map + '_name'] }} and
+          datacenter={{ storage['dr_' + dr_source_map + '_dc_name'] }} and {{ dr_maintenance_domain_search }} or
+          name={{ storage['dr_' + dr_source_map + '_name'] }} and {{ dr_unattached_domain_search }}
         auth: "{{ ovirt_auth }}"
       register: storage_domain_info
 
