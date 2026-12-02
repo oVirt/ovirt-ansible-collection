@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - ovirt_affinity_group - Update ``vms_labels`` and ``hosts_labels`` of an existing affinity group when they change (https://github.com/oVirt/ovirt-ansible-collection/issues/811).

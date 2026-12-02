@@ -74,12 +74,12 @@ options:
         elements: str
     vms_labels:
         description:
-            - List of the hosts lable names, which should have assigned this affinity group.
+            - List of the VM label names, which should have assigned this affinity group.
         type: list
         elements: str
     hosts_labels:
         description:
-            - List of the hosts lable names, which should have assigned this affinity group.
+            - List of the host label names, which should have assigned this affinity group.
         type: list
         elements: str
 extends_documentation_fragment: ovirt.ovirt.ovirt
@@ -246,13 +246,19 @@ class AffinityGroupsModule(BaseModule):
 
         return affinity_group
 
+    def _assigned_ids(self, link):
+        """
+        Return sorted IDs of the entities in an affinity group list attribute,
+        following the link if the API returned it as a link only.
+        """
+        if link is None:
+            return []
+        if getattr(link, 'href', None):
+            link = self._connection.follow_link(link)
+        return sorted([e.id for e in link])
+
     def assigned_vms(self, affinity_group):
-        if getattr(affinity_group.vms, 'href', None):
-            return sorted([
-                vm.id for vm in self._connection.follow_link(affinity_group.vms)
-            ])
-        else:
-            return sorted([vm.id for vm in affinity_group.vms])
+        return self._assigned_ids(affinity_group.vms)
 
     def update_check(self, entity):
         assigned_vms = self.assigned_vms(entity)
@@ -273,7 +279,9 @@ class AffinityGroupsModule(BaseModule):
                 self.param('host_rule') == 'positive' if self.param('host_rule') else None,
                 entity.hosts_rule.positive) and equal(self.param('host_enforcing'), entity.hosts_rule.enforcing) and equal(
                 self.param('vm_rule') in ['negative', 'positive'] if self.param('vm_rule') else None,
-                entity.vms_rule.enabled) and equal(self._host_ids, sorted([host.id for host in entity.hosts]))
+                entity.vms_rule.enabled) and equal(self._host_ids, sorted([host.id for host in entity.hosts])) and equal(
+                self._host_label_ids, self._assigned_ids(entity.host_labels)) and equal(
+                self._vm_label_ids, self._assigned_ids(entity.vm_labels))
         )
 
 
