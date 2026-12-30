@@ -113,8 +113,9 @@
         address: "{{ he_host_address }}"
         auth: "{{ ovirt_auth }}"
         reboot_after_installation: false
-      async: 1
-      poll: 0
+        # The host status is checked later, after the user had a chance to
+        # reconfigure the host.
+        wait: false
     - name: Include after_add_host tasks files
       ansible.builtin.include_tasks: "{{ after_add_host_item }}"
       with_fileglob: "hooks/after_add_host/*.yml"
