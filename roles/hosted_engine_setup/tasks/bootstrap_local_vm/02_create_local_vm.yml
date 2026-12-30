@@ -82,11 +82,11 @@
         - name: Ensure we have enough space to extract/copy the appliance
           ansible.builtin.assert:
             that:
-              - "local_vm_dir_space_out.stdout_lines[0]|int * 1024 > he_appliance_size * 1.1"
+              - "local_vm_dir_space_out.stdout_lines[0]|int * 1024 > he_appliance_size | int * 1.1"
             msg: >
               {{ he_local_vm_dir_path }} doesn't provide enough free space to extract the
               engine appliance: {{ local_vm_dir_space_out.stdout_lines[0]|int / 1024 | int }} Mb
-              are available while {{ he_appliance_size / 1024 / 1024 * 1.1 | int }} Mb
+              are available while {{ he_appliance_size | int / 1024 / 1024 * 1.1 | int }} Mb
               are required.
 
         - name: Extract appliance to local VM directory
